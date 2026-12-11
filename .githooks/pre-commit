@@ -1,0 +1,14 @@
+#!/bin/sh
+# 品質ゲート(doc/requirements.md)を満たさないコミットを止める
+# Go のコードがまだ無い間は何もしない
+[ -f go.mod ] || exit 0
+
+unformatted=$(gofmt -l .)
+if [ -n "$unformatted" ]; then
+  echo "gofmt が必要なファイル:" >&2
+  echo "$unformatted" >&2
+  exit 1
+fi
+
+go vet ./... || exit 1
+go test ./... || exit 1
